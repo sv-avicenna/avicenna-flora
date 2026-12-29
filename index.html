@@ -1,0 +1,714 @@
+﻿<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AVICENNA FLORA</title>
+<style>
+:root{
+  --bg:#f7f3eb; --card:#ffffff; --alt:#efe8da; --txt:#231f1a; --mut:#6e6559;
+  --pri:#28593c; --gold:#d9be8f; --gold-txt:#231f1a; --acc:#9e473e; --brd:#e4dccb;
+}
+body.dark{
+  --bg:#141210; --card:#1f1c18; --alt:#292520; --txt:#efeae1; --mut:#9e9589;
+  --pri:#68b082; --gold:#cbb082; --gold-txt:#141210; --acc:#cf7268; --brd:#332e27;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background: linear-gradient(rgba(247,243,235,0.15), rgba(247,243,235,0.22)), url('registan.jpg') center/cover fixed no-repeat;
+  color:var(--txt);font-family:'Segoe UI',Roboto,Arial,sans-serif;line-height:1.55;transition:.25s;overflow-x:hidden;
+}
+body.dark{
+  background: linear-gradient(rgba(20,18,16,0.38), rgba(20,18,16,0.48)), url('registan.jpg') center/cover fixed no-repeat;
+}
+.garland{display:flex;justify-content:space-around;padding:4px 0;background:var(--card);border-bottom:1px solid var(--brd);font-size:15px;letter-spacing:4px}
+.snow{position:fixed;top:-20px;color:#fff;text-shadow:0 0 4px rgba(154,123,79,.6);pointer-events:none;z-index:99;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(105vh) rotate(360deg)}}
+.serif{font-family:Georgia,serif}
+.bar{background:var(--card);border-bottom:1px solid var(--brd);padding:12px 20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:30}
+.bar-l{display:flex;align-items:center;gap:12px}
+.icon-btn{background:var(--alt);color:var(--txt);border:1px solid var(--brd);padding:7px 12px;border-radius:10px;cursor:pointer;font-size:15px}
+.gold-btn{background:linear-gradient(135deg,var(--gold),#c2a36b);color:var(--gold-txt);border:none;padding:9px 16px;border-radius:12px;font-weight:bold;cursor:pointer;font-size:14px}
+select{background:var(--alt);color:var(--txt);border:1px solid var(--brd);padding:7px 11px;border-radius:10px;font-size:14px;cursor:pointer}
+.drawer-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:60}
+.drawer-bg.open{display:block}
+.drawer{width:280px;height:100%;background:var(--card);border-right:1px solid var(--brd);padding:20px;overflow-y:auto}
+.d-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;cursor:pointer;color:var(--txt);font-weight:500;margin-bottom:4px}
+.d-item:hover,.d-item.act{background:var(--alt);color:var(--pri);font-weight:bold}
+.wrap{max-width:1080px;margin:0 auto 50px;padding:18px 16px}
+.hero{background:var(--card);border:1px solid var(--brd);border-radius:20px;padding:26px;display:grid;grid-template-columns:1fr 130px;gap:20px;align-items:center;margin-bottom:20px}
+.hero h1{font-size:32px;color:var(--pri);letter-spacing:1.5px;margin:6px 0}
+.av-box{width:110px;height:130px;border-radius:50%/42%;border:2px solid var(--gold);background:var(--alt);overflow:hidden;margin:0 auto}
+.av-box img{width:100%;height:100%;object-fit:cover}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+.stat-c{background:var(--card);border:1px solid var(--brd);border-radius:16px;padding:16px}
+.stat-num{font-size:24px;font-weight:bold;color:var(--pri)}
+.stat-lbl{font-size:13px;color:var(--mut)}
+.top2{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;margin-bottom:24px}
+.box{background:var(--card);border:1px solid var(--brd);border-radius:18px;padding:20px}
+.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px}
+.cat{background:var(--card);border:1px solid var(--brd);border-radius:16px;padding:18px;cursor:pointer;border-bottom:4px solid transparent}
+.cat.act{border-bottom-color:var(--pri);background:var(--alt)}
+.cat.red.act{border-bottom-color:var(--acc)}
+.sec{display:none}.sec.act{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--brd);border-radius:16px;padding:18px}
+.card h4{color:var(--pri);font-size:17px;margin-bottom:6px}
+.tag{display:inline-block;background:var(--alt);border:1px solid var(--brd);padding:4px 10px;border-radius:8px;font-size:12px;color:var(--pri);font-weight:bold;margin-top:10px}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:70;align-items:center;justify-content:center;padding:16px}
+.modal.open{display:flex}
+.m-box{background:var(--card);border:1px solid var(--gold);border-radius:18px;max-width:580px;width:100%;padding:24px}
+.c-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:16px 0}
+.c-btn{padding:12px;background:var(--alt);color:var(--txt);border:1px solid var(--brd);border-radius:12px;font-weight:bold;cursor:pointer}
+.c-btn.sel{background:var(--gold);color:var(--gold-txt)}
+footer{background:var(--card);border-top:1px solid var(--brd);padding:20px;text-align:center;font-size:12px;color:var(--mut)}
+@media(max-width:780px){.hero,.top2,.cats{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+.snow{position:fixed;top:-20px;color:#ffffff;text-shadow:0 0 8px #ffffff,0 0 12px #cbb082;pointer-events:none;z-index:9999;animation:snowfall linear infinite}
+@keyframes snowfall{0%{transform:translateY(0) rotate(0deg)}100%{transform:translateY(110vh) rotate(360deg)}}
+table, th, td { color: var(--txt) !important; }
+.snow { position: fixed !important; top: -30px !important; color: #ffffff !important; text-shadow: 0 0 8px #cbb082; pointer-events: none; z-index: 9999; animation-name: snowfall !important; animation-timing-function: linear !important; animation-iteration-count: infinite !important; }
+@keyframes snowfall { 0% { transform: translateY(0) translateX(0) rotate(0deg); } 50% { transform: translateY(55vh) translateX(18px) rotate(180deg); } 100% { transform: translateY(115vh) translateX(-12px) rotate(360deg); } }
+/* Уютные цвета карточек для дневного режима */
+.grid .card { border-left: 5px solid var(--pri); transition: transform .2s ease; }
+.grid .card:hover { transform: translateY(-2px); }
+.grid .card:nth-child(6n+1) { background: #f2f7f2; border-left-color: #2e6b3e; }
+.grid .card:nth-child(6n+2) { background: #fbf5eb; border-left-color: #c28738; }
+.grid .card:nth-child(6n+3) { background: #faf1ef; border-left-color: #a84a3f; }
+.grid .card:nth-child(6n+4) { background: #f4f2f8; border-left-color: #6b5b95; }
+.grid .card:nth-child(6n+5) { background: #eff6f5; border-left-color: #2c7873; }
+.grid .card:nth-child(6n+6) { background: #f8f5ec; border-left-color: #8c734b; }
+
+/* Уютные глубокие оттенки карточек для ночного режима */
+body.dark .grid .card:nth-child(6n+1) { background: #1c261e; border-left-color: #68b082; }
+body.dark .grid .card:nth-child(6n+2) { background: #262119; border-left-color: #d4a359; }
+body.dark .grid .card:nth-child(6n+3) { background: #261b1a; border-left-color: #cf7268; }
+body.dark .grid .card:nth-child(6n+4) { background: #211e26; border-left-color: #9b8ec4; }
+body.dark .grid .card:nth-child(6n+5) { background: #1a2424; border-left-color: #5ca8a3; }
+body.dark .grid .card:nth-child(6n+6) { background: #24211a; border-left-color: #cbb082; }</style>
+</head>
+<body>
+<div style="width:100%;height:38px;background:var(--card);border-bottom:1px solid var(--brd);overflow:hidden">
+  <svg width="100%" height="38" viewBox="0 0 1200 38" preserveAspectRatio="none">
+    <path d="M0 6 Q300 18 600 8 T1200 10" fill="none" stroke="#1e4620" stroke-width="5"/>
+    <path d="M0 6 Q300 18 600 8 T1200 10" fill="none" stroke="#2e6b34" stroke-width="14" stroke-dasharray="3 6" stroke-linecap="round"/>
+    <path d="M0 9 Q300 21 600 11 T1200 13" fill="none" stroke="#488f4e" stroke-width="9" stroke-dasharray="2 8" stroke-linecap="round"/>
+    <circle cx="110" cy="24" r="6.5" fill="#c0392b" stroke="#f1c40f" stroke-width="1.5"/>
+    <circle cx="260" cy="28" r="7" fill="#f1c40f" stroke="#ffffff" stroke-width="1.2"/>
+    <circle cx="430" cy="23" r="6.5" fill="#2980b9" stroke="#f1c40f" stroke-width="1.5"/>
+    <circle cx="600" cy="26" r="7.5" fill="#c0392b" stroke="#f1c40f" stroke-width="1.5"/>
+    <circle cx="770" cy="23" r="6.5" fill="#f1c40f" stroke="#ffffff" stroke-width="1.2"/>
+    <circle cx="940" cy="27" r="7" fill="#2980b9" stroke="#f1c40f" stroke-width="1.5"/>
+    <circle cx="1100" cy="24" r="6.5" fill="#c0392b" stroke="#f1c40f" stroke-width="1.5"/>
+    <circle cx="185" cy="14" r="3" fill="#fff7b2"/><circle cx="345" cy="16" r="3" fill="#fff7b2"/>
+    <circle cx="515" cy="13" r="3" fill="#fff7b2"/><circle cx="685" cy="13" r="3" fill="#fff7b2"/>
+    <circle cx="855" cy="15" r="3" fill="#fff7b2"/><circle cx="1020" cy="14" r="3" fill="#fff7b2"/>
+  </svg>
+</div>
+<div class="drawer-bg" id="drw" onclick="this.classList.remove('open')">
+  <div class="drawer" onclick="event.stopPropagation()">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
+      <strong style="color:var(--pri);letter-spacing:1px">AVICENNA FLORA</strong>
+      <button class="icon-btn" onclick="document.getElementById('drw').classList.remove('open')">✕</button>
+    </div>
+    <div class="d-item act" onclick="goNav('s1',this)">🌿 <span id="m1"></span></div>
+    <div class="d-item" onclick="goNav('s2',this)">🥗 <span id="m2"></span></div>
+    <div class="d-item" onclick="document.getElementById('drw').classList.remove('open');document.getElementById('mod').classList.add('open')">🌍 <span id="m3"></span></div>
+    <div class="d-item" onclick="goNav('s4',this)">🧬 <span id="m4"></span></div>
+    <div class="d-item" onclick="scrollEl('qz-sec')">📝 <span id="m5"></span></div>
+    <div class="d-item" onclick="scrollEl('rk-sec')">🏆 <span id="m6"></span></div>
+  </div>
+</div>
+<div class="bar">
+  <div class="bar-l">
+    <button class="icon-btn" onclick="document.getElementById('drw').classList.add('open')">☰</button>
+    <strong class="serif" style="color:var(--pri);letter-spacing:1.2px">AVICENNA FLORA</strong>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <select id="ls" onchange="goLang()">
+      <option value="de">🇩🇪 Deutsch</option>
+      <option value="en">🇬🇧 English</option>
+      <option value="ru">🇷🇺 Русский</option>
+      <option value="uz">🇺🇿 Oʻzbekcha</option>
+    </select>
+    <button class="icon-btn" id="th-b" onclick="toggleTheme()">🌙</button>
+<button class="icon-btn" id="sn-b" onclick="toggleSnow()">❄</button>
+    <button class="gold-btn" onclick="setUser()" id="u-badge">SK</button>
+  </div>
+</div><div class="wrap">
+  <header class="hero">
+    <div>
+      <div class="serif" style="font-style:italic;color:var(--gold);font-weight:bold" id="m"></div>
+      <h1 class="serif">AVICENNA FLORA</h1>
+      <p id="s" style="color:var(--mut);font-size:15px"></p>
+    </div>
+    <div style="text-align:center">
+      <div class="av-box"><img src="avicenna.jpg" alt="Avicenna" onerror="this.style.display='none'"></div>
+      <small style="color:var(--mut);font-weight:bold">Ibn Sina / Avicenna</small>
+    </div>
+  </header>
+
+  <div class="stats">
+    <div class="stat-c"><div class="stat-num" id="st-done">0</div><div class="stat-lbl" id="sl1"></div></div>
+    <div class="stat-c"><div class="stat-num" id="st-ok" style="color:var(--pri)">0</div><div class="stat-lbl" id="sl2"></div></div>
+    <div class="stat-c"><div class="stat-num" id="st-err" style="color:var(--acc)">0</div><div class="stat-lbl" id="sl3"></div></div>
+    <div class="stat-c"><div class="stat-num">#1</div><div class="stat-lbl" id="sl4"></div></div>
+  </div>
+
+  <div class="top2">
+    <div class="box">
+      <h3 id="ih" style="color:var(--pri);margin-bottom:8px"></h3>
+      <p id="ip" style="font-size:14px;color:var(--mut)"></p>
+    </div>
+    <div class="box" style="border:1px solid var(--gold)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <strong id="dh" style="color:var(--pri)"></strong>
+        <select id="d-reg" onchange="dIdx=0;updDay()" style="padding:4px 8px;font-size:13px">
+          <option value="Asia">Asia</option><option value="Europe">Europe</option><option value="Africa">Africa</option>
+          <option value="North America">North America</option><option value="South America">South America</option><option value="Australia">Australia</option>
+        </select>
+      </div>
+      <div style="background:var(--alt);padding:14px;border-radius:12px">
+        <div style="font-size:12px;color:var(--acc);font-weight:bold" id="d-stat"></div>
+        <h4 id="d-name" style="margin:4px 0;color:var(--pri)"></h4>
+        <p id="d-txt" style="font-size:13px"></p>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:10px">
+        <button class="icon-btn" onclick="dIdx++;updDay()">↻ Next</button>
+<button class="icon-btn" id="sn-b" onclick="toggleSnow()">❄</button>
+        <button class="gold-btn" onclick="openShare()" style="padding:4px 10px;font-size:13px">↗ Share</button>
+      </div>
+    </div>
+  </div>
+  <div class="cats">
+    <div class="cat act" onclick="tab('s1',this)"><h3 id="c1" style="color:var(--pri);font-size:17px"></h3></div>
+    <div class="cat" onclick="tab('s2',this)"><h3 id="c2" style="color:var(--pri);font-size:17px"></h3></div>
+    <div class="cat red" onclick="document.getElementById('mod').classList.add('open')"><h3 id="c3" style="color:var(--acc);font-size:17px"></h3></div>
+  </div>
+
+  <div id="s1" class="sec act"><div class="grid" id="g1"></div></div>
+  <div id="s2" class="sec"><div class="grid" id="g2"></div></div>
+  <div id="s3" class="sec">
+    <div class="box" style="border:1px solid var(--gold);max-width:760px;margin:0 auto">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <h3 id="rh" style="color:var(--acc)"></h3>
+        <button class="icon-btn" onclick="document.getElementById('mod').classList.add('open')">🌍</button>
+      </div>
+      <div style="background:var(--alt);padding:18px;border-radius:14px;margin-bottom:12px">
+        <span class="tag" id="rcnt" style="color:var(--acc)"></span>
+        <h3 id="rname" style="margin:8px 0;color:var(--pri)"></h3>
+        <ul id="rul" style="margin-left:18px;font-size:14px"></ul>
+      </div>
+      <div style="display:flex;justify-content:space-between">
+        <button class="icon-btn" onclick="stepR(-1)">←</button>
+        <button class="gold-btn" onclick="stepR(1)">→</button>
+      </div>
+    </div>
+  </div>
+  <div id="s4" class="sec"><div class="grid" id="g4"></div></div>
+
+  <div class="top2" style="margin-top:26px" id="qz-sec">
+    <div class="box" id="q-box"></div>
+    <div class="box" id="rk-sec">
+      <h3 id="lkh" style="color:var(--pri);margin-bottom:10px">Global Leaderboard</h3>
+      <div style="max-height:280px;overflow-y:auto">
+        <table style="width:100%;border-collapse:collapse;font-size:14px">
+          <thead>
+            <tr style="border-bottom:2px solid var(--brd);color:var(--mut)">
+              <th style="text-align:left;padding:6px">#</th>
+              <th style="text-align:left;padding:6px">Student</th>
+              <th style="text-align:left;padding:6px">Country</th>
+              <th style="text-align:left;padding:6px">Pts</th>
+            </tr>
+          </thead>
+          <tbody id="rk-body"></tbody>
+        </table>
+      </div>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="mod">
+  <div class="m-box">
+    <h3 id="mh" style="color:var(--acc)"></h3>
+    <div class="c-grid" id="cg"></div>
+    <div style="text-align:right">
+      <button class="icon-btn" onclick="document.getElementById('mod').classList.remove('open')">✕</button>
+      <button class="gold-btn" onclick="openRed()" id="gb"></button>
+    </div>
+  </div>
+</div>
+
+<footer>
+<p id="dc" style="max-width:820px;margin:0 auto 6px"></p>
+  <strong>AVICENNA FLORA — Created by Sevarakhon Karimova (2026)</strong>
+</footer>
+<script>
+function getImg(){ return ""; }
+
+function openShare(){
+  const title = document.getElementById('d-name').innerText;
+  const desc = document.getElementById('d-txt').innerText;
+  const txt = encodeURIComponent(`🌿 AVICENNA FLORA — ${title}: ${desc}`);
+  const box = document.getElementById('m-share');
+  if(box) box.remove();
+  const div = document.createElement('div');
+  div.id = 'm-share';
+  div.className = 'modal open';
+  div.onclick = ()=>div.remove();
+  div.innerHTML = `<div class="m-box" onclick="event.stopPropagation()" style="max-width:420px;text-align:center">
+    <h3 style="color:var(--pri);margin-bottom:12px">↗️ Share: ${title}</h3>
+    <div style="display:grid;gap:10px;margin-bottom:14px">
+      <a href="https://t.me{txt}" target="_blank" class="gold-btn" style="text-decoration:none;display:block">✈️ Telegram</a>
+      <a href="https://whatsapp.com{txt}" target="_blank" class="icon-btn" style="text-decoration:none;display:block">💬 WhatsApp</a>
+      <a href="https://twitter.com{txt}" target="_blank" class="icon-btn" style="text-decoration:none;display:block">🐦 X / Twitter</a>
+      <button class="icon-btn" onclick="navigator.clipboard.writeText(decodeURIComponent('${txt}'));alert('Copied!')">📋 Copy Text</button>
+    </div>
+    <button class="icon-btn" onclick="document.getElementById('m-share').remove()">✕</button>
+  </div>`;
+  document.body.appendChild(div);
+}
+
+const D={
+ru:{m:"«Малыми шагами — к великим открытиям»",s:"Интерактивный гербарий лекарственных растений, витамины и Глобальная Красная книга",ih:"Вдохновение: The Open University",ip:"Создано под вдохновением от бесплатных курсов Британского Открытого университета (OpenLearn) — простым и понятным языком для всех изучающих биологию.",dh:"Карточка дня (60+ карточек)",c1:"I. Лекарственные растения",c2:"II. Витамины A, B, C, D, E, K",c3:"III. Глобальная Красная книга 🌍",m1:"Лекарственные растения",m2:"Витамины A, B, C, D, E, K",m3:"Красная книга (6 континентов)",m4:"Атлас биомолекул",m5:"Ботанический квиз",m6:"Рейтинг",m7:"Ботанический фотоальбом",sl1:"Пройдено вопросов",sl2:"Правильные ответы",sl3:"Мои ошибки",sl4:"Место в рейтинге",mh:"Выберите континент",gb:"Начать обучение →",qzH:"∞ Ботанический квиз",qzQ:"Какое растение или продукт относится к теме:",qzN:"Следующий вопрос →",rkH:"Глобальный рейтинг",dc:"Примечание: Материалы носят образовательный характер и не заменяют консультацию врача.",
+  med:[
+    ["Шиповник (Дикая роза)","Рекордсмен по витамину С: в тёплом настое сохраняется больше витамина С, чем при долгом кипячении в отваре! Нормализует состав крови и снижает давление.","Витамин С и кровь"],
+    ["Чеснок посевной","Выделяет мощные летучие фитонциды, которые убивают болезнетворные микробы и защищают от вирусов.","Фитонциды"],
+    ["Лук репчатый","Природный антисептик с фитонцидами — очищает воздух и помогает организму бороться с простудой.","Фитонциды и иммунитет"],
+    ["Подорожник большой","Народный спасатель: свежие листья заживляют ссадины, успокаивают желудок и помогают при кашле.","Заживление ран"],
+    ["Тысячелистник обыкновенный","Помогает остановить мелкие кровотечения, улучшает аппетит и пищеварение.","Кроветворение"],
+    ["Крапива двудомная","Богата железом, витамином K и хлорофиллом — укрепляет кровь и придаёт силы.","Железо и хлорофилл"],
+    ["Одуванчик лекарственный","Улучшает работу печени, желчного пузыря и мягко стимулирует обмен веществ.","Печень и обмен"],
+    ["Ромашка аптечная","Мягко снимает воспаление, успокаивает спазмы живота и помогает расслабиться перед сном.","Противовоспалительное"],
+    ["Календула (Ноготки)","Яркие цветки заживляют ранки, помогают при воспалении горла и дёсен.","Заживление и горло"],
+    ["Лопух большой (Репейник)","Укрепляет корни волос, очищает кожу и поддерживает здоровый обмен веществ.","Кожа и волосы"],
+    ["Полынь горькая","Стимулирует аппетит и работу пищеварительных ферментов (применяется в малых дозах).","Пищеварение"],
+    ["Зверобой продырявленный","Природный помощник для хорошего настроения, спокойных нервов и заживления тканей.","Нервная система"],
+    ["Тимьян (Чабрец)","Ароматная трава с тимолом — отлично смягчает бронхи и помогает при влажном кашле.","От кашля"],
+    ["Коровяк (Медвежье ухо)","Обволакивает раздражённое горло и облегчает отхождение мокроты при простуде.","Дыхательные пути"],
+    ["Готу кола (Центелла азиатская)","Улучшает кровообращение мозга, память и концентрацию внимания во время учёбы.","Память и мозг"],
+    ["Эхинацея пурпурная","Природный стимулятор иммунитета в сезон осенних и зимних простуд.","Иммунитет"],
+    ["Чайное дерево (Melaleuca)","Сильнейший природный антисептик против бактерий и грибков для ухода за кожей.","Антисептик"],
+    ["Пырей ползучий","Целебное корневище злака, которое мягко очищает организм и поддерживает почки.","Почки и очищение"],
+    ["Свинорой пальчатый","Выносливый злак, применяемый в народной медицине для поддержки водно-солевого баланса.","Злаковые травы"],
+    ["Тростник обыкновенный","Прибрежный злак, богатый витаминами и микроэлементами для поддержания обмена веществ.","Обмен веществ"],
+    ["Овёс посевной","Питательный злак, который восстанавливает силы после болезней и бережёт желудок.","Восстановление сил"],
+    ["Мята перечная","Эфирное масло ментол успокаивает нервы, помогает отхождению мокроты и поддерживает печень.","Ментол и печень"],
+    ["Алтей и Солодка","Мягко обволакивают горло, снимают сухой кашель и помогают при ангине.","От сухого кашля"],
+    ["Алоэ вера (с мёдом)","Натёртое алоэ с мёдом укрепляет иммунитет при простуде и заживляет слизистую желудка.","Алоэ + Мёд"],
+    ["Хвощ полевой и Папоротник","Хвощ — мягкое мочегонное средство; папоротник традиционно применяли против паразитов.","Споровые растения"],
+    ["Хмель обыкновенный","Шишки хмеля мягко успокаивают нервную систему и помогают при бессоннице.","Спокойный сон"]
+  ],
+  vit:[
+    ["Витамин A (Животные источники): Рыбий жир, яйца и мясо","Если добавить их в рацион, ваше зрение станет острее в сумерках, а клетки кожи будут обновляться быстрее!","Витамин A • Животные"],
+    ["Витамин A (Бета-каротин): Морковь и тыква","Если регулярно есть морковь и тыкву, вы получите запас провитамина А для яркого зрения и здоровой кожи!","Витамин A • Овощи"],
+    ["Витамин A (Зелёные источники): Брокколи, зелёный лук, нут и шиповник","Если включать в меню брокколи, зелень, фасоль, нут и шиповник, ваши глаза и иммунитет будут под надёжной защитой!","Витамин A • Растения"],
+    ["Витамин D (Солнце и море): Солнечный свет, рыба и рыбий жир","Если чаще бывать на солнце и есть морскую рыбу, ваши кости и зубы станут крепкими, а настроение — солнечным даже зимой!","Витамин D • Солнце и рыба"],
+    ["Витамин D (Молочные и грибы): Сыр, творог, яйца и лесные грибы","Если включать в меню сыр, молочные продукты, яйца и грибы, организм легко усвоит кальций и укрепит скелет!","Витамин D • Молочные"],
+    ["Витамин E: Подсолнечник (семечки и масло), орехи и оливки","Если добавлять семечки подсолнечника, грецкие орехи и растительные масла, витамин E защитит каждую клетку от усталости!","Витамин E • Защита клеток"],
+    ["Витамин K: Шпинат, брокколи, укроп и петрушка","Если каждый день есть шпинат и свежую зелень, витамин K укрепит сосуды и поможет костям правильно усваивать кальций!","Витамин K • Шпинат"],
+    ["Витамин B1 (Тиамин): Пшеница, овёс и сушёный абрикос (курага)","Если есть на завтрак злаки (мятликовые) и курагу, ваш мозг получит энергию для отличной памяти и высокой умственной работоспособности!","Витамин B1 • Мозг и курага"],
+    ["Витамин B6 и B9 (Фолиевая кислота): Красная фасоль, шпинат и капуста","Если включить в меню фасоль, шпинат, морковь и помидоры, ваша нервная система станет спокойной, а кровь — насыщенной кислородом!","Витамины B6 и B9"],
+    ["Витамин B12: Говядина, рыба, яйца и сыр","Незаменимый витамин для бодрости, концентрации внимания и защиты нервных клеток студентов!","Витамин B12 • Энергия"],
+    ["Витамин C (Ягоды и шиповник): Шиповник, чёрная смородина и черника","Если пить тёплый настой шиповника и есть ягоды, вы построите непробиваемый щит от вирусов и укрепите сосуды!","Витамин C • Ягоды"],
+    ["Витамин C (Фрукты и зелень): Лимон, клубника, яблоки, редис и зелень","Если каждый день добавлять в тарелку много зелени, яблоко, клубнику, редис или картофель, у вас всегда будет крепкий иммунитет!","Витамин C • Фрукты"],
+    ["Морские водоросли Азии: Ламинария и Порфира","Секрет долголетия Кореи и Японии: съедобные водоросли богаты йодом, бором и растительным белком для щитовидной железы и энергии!","Йод, бор и белок"]
+  ],
+  mol:[
+    ["Фитонциды (Лук, чеснок, хвойные)","Летучие вещества растений, убивающие микробы в воздухе.","Природный щит"],
+    ["Витамины A, D, E, K (Жирорастворимые)","Лучше всего усваиваются вместе с полезными маслами, орехами, рыбой или молочными продуктами.","Жирорастворимые"],
+    ["Витамины B и C (Водорастворимые)","В тёплом настое шиповника витамина С больше, чем в отваре; витамин B1 из кураги питает мозг.","Водорастворимые"],
+    ["Йод и Бор (Ламинария и Порфира)","Ценные микроэлементы морских водорослей Азии для обмена веществ.","Микроэлементы"]
+  ],
+  cont:{
+    Asia:[
+      {n:"Женьшень настоящий (Корея и Восточная Азия)",s:"Красная книга Азии",f:["Ареал: Тенистые горные леса Кореи и Дальнего Востока.","Причина сокращения: Хищнический сбор браконьерами ради корня и вырубка лесов."]},
+      {n:"Лотос орехоносный (Nelumbo nucifera)",s:"Красная книга Азии",f:["Ареал: Тихие речные дельты и озёра Азии.","Причина сокращения: Загрязнение водоёмов и осушение болот."]},
+      {n:"Гинкго двулопастный (Китай)",s:"Символ охраны природы Китая",f:["Биология: Древнее реликтовое дерево (более 200 млн лет).","Причина сокращения: Освоение земель и вырубка естественных лесов."]},{n:"Рябчик Эдуарда (Сем. Лилейные)",s:"Красная книга Средней Азии",f:["Биология: Многолетнее луковичное горное растение с крупными цветами.","Причина сокращения: Массовый сбор на букеты и выкапывание луковиц населением в пищу."]},
+      {n:"Дикий лесной виноград (Сем. Виноградовые)",s:"Красная книга • Предок культурного винограда",f:["Значение: Использовался для создания культурных сортов винограда.","Причина сокращения: Вырубка на топливо и неумеренный выпас скота."]},
+      {n:"Хурма кавказская (Сем. Эбеновые)",s:"Красная книга • Реликтовое дерево",f:["Биология: Редкое дерево горных ущелий.","Причина сокращения: Хозяйственное освоение территорий, вырубка на строительный материал и топливо."]},
+      {n:"Унгерния Виктора (Сем. Амариллисовые)",s:"Красная книга Узбекистана",f:["Значение: Источник алкалоида галантамина для неврологии.","Причина сокращения: Незаконная заготовка лекарственного сырья."]},
+      {n:"Тюльпан Грейга (Сем. Лилейные)",s:"Красная книга • Охраняются 23 вида тюльпанов",f:["Биология: Дикий предок культурных тюльпанов Западного Тянь-Шаня.","Причина сокращения: Массовый сбор цветов на весенние букеты."]}
+    ],
+    Europe:[
+      {n:"Венерин башмачок настоящий (Германия и Европа)",s:"Красная книга Европы",f:["Биология: Крупнейшая дикая орхидея Европы; зацветает на 15-й год жизни.","Причина сокращения: Вырубка светлых лесов и выкапывание корневищ."]},
+      {n:"Арника горная (Германия и Альпы)",s:"Красная книга Европы",f:["Ареал: Горные луга Центральной Европы.","Причина сокращения: Интенсивная агроэкономика, удобрение лугов и сбор цветов."]},
+      {n:"Альдрованда пузырчатая и Офрис насекомоносный",s:"Редкие виды Европы",f:["Биология: Водное хищное растение и редкая орхидея.","Причина сокращения: Осушение болот и загрязнение озёр."]},
+      {n:"Эдельвейс альпийский (Сем. Астровые)",s:"Строго охраняется в Европе",f:["Биология: Высокогорный цветок Альп и Карпат (1800–3000 м).","Причина сокращения: Туристическая нагрузка и сбор на сувениры."]}
+    ],
+    Africa:[
+      {n:"Вельвичия удивительная (Намибия и Ангола)",s:"CITES • Пустыня Намиб",f:["Биология: Живёт более 1500 лет и всю жизнь растит только два листа.","Причина сокращения: Изменение климата и повреждение пустынной почвы."]},
+      {n:"Энцефаляртосы (Древние саговники)",s:"Красная книга Африки",f:["Биология: Ровесники динозавров.","Причина сокращения: Незаконный сбор коллекционерами и вырубка лесов."]},
+      {n:"Баобаб и Чёрное (Эбеновое) дерево",s:"Редкие деревья Африки",f:["Биология: Баобаб копит до 120 000 л воды; эбеновое дерево имеет плотную тёмную древесину.","Причина сокращения: Чрезмерная вырубка ради древесины и расширение сельхозугодий."]}
+    ],
+    "North America":[
+      {n:"Педиокактус Нолтона (США: Нью-Мексико и Колорадо)",s:"Красная книга США",f:["Ареал: Граница штатов Нью-Мексико и Колорадо.","Причина сокращения: Гидростроительство и нелегальный сбор коллекционерами."]},
+      {n:"Венерина мухоловка (США: Каролина)",s:"Уязвимый вид",f:["Биология: Хищное растение, захлопывающее листья за 0,1 секунды.","Причина сокращения: Браконьерское выкапывание и осушение болот."]},
+      {n:"Аризонская агава и Маммиллярия (Мексика)",s:"Редкие суккуленты Северной Америки",f:["Ареал: Горные склоны Аризоны и Мексики.","Причина сокращения: Разрушение среды обитания и незаконный вывоз."]}
+    ],
+    "South America":[
+      {n:"Хинное дерево (Анды: Перу, Эквадор, Боливия)",s:"Красная книга Анд",f:["Значение: Исторический источник хинина против малярии.","Причина сокращения: Вырубка облачных лесов Анд и хищнический промысел коры."]},
+      {n:"Виктория амазонская и Виктория боливийская",s:"Красная книга Амазонии",f:["Биология: Плавающие листья до 3 метров в диаметре.","Причина сокращения: Загрязнение рек и вырубка тропических лесов."]}
+    ],
+    Australia:[
+      {n:"Воллемия благородная (Wollemia nobilis)",s:"Critically Endangered • Австралия",f:["Биология: Живое ископаемое мелового периода (найдено заново в 1994 г.).","Причина сокращения: Лесные пожары; в природе осталось менее 100 взрослых деревьев."]},
+      {n:"Подземная орхидея и Библис гигантский",s:"Редкие эндемики Западной Австралии",f:["Биология: Подземная орхидея живёт без хлорофилла; библис ловит насекомых.","Причина сокращения: Расчистка земель под сельское хозяйство (агроэкономику)."]}
+    ]
+  }},uz:{m:"«Kichik qadamlar — buyuk kashfiyotlar sari»",s:"Dorivor oʻsimliklar gerbariysi, vitaminlar va Global Qizil kitob",ih:"Ilhom: The Open University",ip:"The Open University (OpenLearn) bepul onlayn kurslaridan ilhomlanib yaratildi — biologiyani oʻrganuvchilar uchun sodda va tushunarli.",dh:"Kun kartochkasi (60+ kartochka)",c1:"I. Dorivor oʻsimliklar",c2:"II. Vitaminlar A, B, C, D, E, K",c3:"III. Global Qizil kitob 🌍",m1:"Dorivor oʻsimliklar",m2:"Vitaminlar A, B, C, D, E, K",m3:"Qizil kitob (6 qitʼa)",m4:"Molekulalar atlasi",m5:"Botanika viktorinasi",m6:"Reyting",m7:"Botanika fotoalbomi",sl1:"Yechilgan savollar",sl2:"Toʻgʻri javoblar",sl3:"Mening xatolarim",sl4:"Reytingdagi oʻrnim",mh:"Qitʼani tanlang",gb:"Oʻrganishni boshlash →",qzH:"∞ Botanika viktorinasi",qzQ:"Qaysi oʻsimlik yoki mahsulot ushbu mavzuga tegishli:",qzN:"Keyingi savol →",rkH:"Global reyting",dc:"Eslatma: Faqat taʼlim maqsadida berilgan, shifokor oʻrnini bosmaydi.",
+  med:[
+    ["Naʼmatak (Yovvoyi atirgul)","C vitamini chempioni: iliq damlamasida qaynatmasiga qaraganda koʻproq C vitamini saqlanadi! Qonni yaxshilaydi va bosimni tushiradi.","C vitamini va qon"],
+    ["Sarimsoq (Chesnok)","Havodagi mikroblarni oʻldiradigan kuchli tabiiy fitonsidlar ajratadi va viruslardan himoya qiladi.","Fitonsidlar"],
+    ["Bosh piyoz","Tabiiy antiseptik — havoni tozalaydi va shamollashga qarshi immunitetni mustahkamlaydi.","Fitonsidlar va immunitet"],
+    ["Zubturum (Podorojnik)","Barglari yaralarni tez bitiradi, oshqozonni tinchlantiradi va yoʻtalda yordam beradi.","Yaralarni bitirish"],
+    ["Boʻyimodaron (Tisyachelistnik)","Kichik qon ketishlarni toʻxtatishga va hazm qilishni yaxshilashga yordam beradi.","Qon yaratish"],
+    ["Gazanda (Krapiva)","Temir, K vitamini va xlorofillga boy — qonni mustahkamlaydi va quvvat beradi.","Temir va xlorofill"],
+    ["Qoʻqioʻt (Oduvanchik)","Jigar, oʻt pufagi faoliyati va moddalar almashinuvini yaxshilaydi.","Jigar va almashinuv"],
+    ["Moychechak (Romashka)","Yalligʻlanishni yumshoq kamaytiradi, qorin ogʻrigʻini tinchlantiradi va tinch uyqu beradi.","Yalligʻlanishga qarshi"],
+    ["Tirnoqgul (Kalendula)","Yorqin gullari yaralarni bitiradi, tomoq va milk yalligʻlanishida yordam beradi.","Tomoq va teri"],
+    ["Qariqiz (Lopux)","Soch ildizlarini mustahkamlaydi va terini tozalaydi.","Teri va soch"],
+    ["Shuvoq (Polin)","Ishtahani ochadi va ovqat hazm qilish fermentlari ishini yaxshilaydi.","Hazm qilish"],
+    ["Dalachoy (Zveroboy)","Kayfiyatni koʻtaradi, asab tizimini qoʻllab-quvvatlaydi va toʻqimalarni bitiradi.","Asab tizimi"],
+    ["Togʻrayhon (Timyan)","Timolga boy xushboʻy oʻt — bronxit va nam yoʻtalda juda foydali.","Yoʻtalga qarshi"],
+    ["Sigirquyruq (Korovyak)","Tomoqni yumshatadi va shamollashda balgʻam koʻchishini osonlashtiradi.","Nafas yoʻllari"],
+    ["Gotu kola (Osiyo sentellasi)","Oʻqish paytida miya qon aylanishi, xotira va diqqatni kuchaytiradi.","Xotira va miya"],
+    ["Exinatseya","Kuz va qishki shamollash mavsumida immunitetni oshiruvchi tabiiy vosita.","Immunitet"],
+    ["Choy daraxti (Melaleuca)","Teri parvarishi uchun bakteriya va zamburugʻlarga qarshi kuchli tabiiy antiseptik.","Antiseptik"],
+    ["Bugʻdoyiq (Pirey)","Organizmni yumshoq tozalaydigan va buyraklarni qoʻllab-quvvatlaydigan boshoqli oʻsimlik.","Buyrak va tozalash"],
+    ["Ajriq (Svinoroy)","Suv-tuz balansini qoʻllab-quvvatlashda qoʻllaniladigan chidamli boshoqli oʻt.","Boshoqli oʻtlar"],
+    ["Qamish (Trostnik)","Moddalar almashinuvini qoʻllab-quvvatlovchi vitamin va mikroelementlarga boy oʻsimlik.","Moddalar almashinuvi"],
+    ["Suli (Oves)","Kasallikdan keyin quvvatni tiklaydigan va oshqozonni asraydigan foydali don.","Quvvatni tiklash"],
+    ["Yalpiz (Mentha)","Mentol asabni tinchlantiradi, balgʻam koʻchishiga va jigar faoliyatiga yordam beradi.","Mentol va jigar"],
+    ["Gulxayri (Altey) va Qizilmiya","Tomoqni yumshoq qoplaydi, quruq yoʻtal va anginada yordam beradi.","Quruq yoʻtalga qarshi"],
+    ["Aloe vera (asal bilan)","Qirgʻichdan oʻtkazilgan aloe asal bilan shamollashda immunitetni oshiradi va oshqozonni himoya qiladi.","Aloe + Asal"],
+    ["Dala qirqboʻgʻimi va Qirqquloq","Qirqboʻgʻim yumshoq siydik haydovchi; qirqquloq (paporotnik) gijjalarga qarshi qoʻllanilgan.","Sporali oʻsimliklar"],
+    ["Qulmoq (Xmel)","Asab tizimini tinchlantiradi va uyqusizlikda yordam beradi.","Tinch uyqu"]
+  ],
+  vit:[
+    ["A vitamini (Hayvon mahsulotlari): Baliq moyi, tuxum va goʻsht","Bularni isteʼmol qilsangiz, qorongʻida koʻrish qobiliyatingiz oʻtkirlashadi va teringiz tez yangilanadi!","A vitamini • Hayvonlar"],
+    ["A vitamini (Beta-karotin): Sabzi va qovoq","Sabzi va qovoqni muntazam yesangiz, ravshan koʻrish va sogʻlom teri uchun A provitamini olasiz!","A vitamini • Sabzavotlar"],
+    ["A vitamini (Yashil manbalar): Brokkoli, koʻk piyoz, noʻxat va naʼmatak","Brokkoli, koʻkatlar, loviya, noʻxat va naʼmatak yesangiz, koʻz va immunitetingiz ishonchli himoyada boʻladi!","A vitamini • Oʻsimliklar"],
+    ["D vitamini (Quyosh va dengiz): Quyosh nuri, baliq va baliq moyi","Quyoshda koʻproq yursangiz va dengiz baligʻi yesangiz, suyak va tishlaringiz mustahkam, kayfiyatingiz esa aʼlo boʻladi!","D vitamini • Quyosh va baliq"],
+    ["D vitamini (Sut va qoʻziqorin): Pishloq, tvorog, tuxum va qoʻziqorin","Pishloq, sut mahsulotlari, tuxum va qoʻziqorin isteʼmol qilsangiz, organizm kalsiyni oson oʻzlashtiradi!","D vitamini • Sut mahsulotlari"],
+    ["E vitamini: Kungaboqar (urugʻi va moyi), yongʻoq va zaytun","Kungaboqar urugʻi, yongʻoq va oʻsimlik moylari har bir hujayrani charchoqdan himoya qiladi!","E vitamini • Hujayra himoyasi"],
+    ["K vitamini: Ismaloq, brokkoli, shivit va petrushka","Har kuni ismaloq va koʻkatlar yesangiz, K vitamini qon tomirlarini mustahkamlaydi!","K vitamini • Ismaloq"],
+    ["B1 vitamini (Tiamin): Bugʻdoy, suli va turshak (kuraga)","Nonushtaga boshoqli donlar va turshak qoʻshsangiz, miyangiz aʼlo xotira va aqliy mehnat uchun quvvat oladi!","B1 vitamini • Miya va turshak"],
+    ["B6 va B9 (Foliy kislotasi): Qizil loviya, ismaloq va karam","Loviya, ismaloq, sabzi va pomidor asab tizimini tinchlantiradi va qonni kislorod bilan boyitadi!","B6 va B9 vitaminlari"],
+    ["B12 vitamini: Mol goʻshti, baliq, tuxum va pishloq","Talabalar uchun tetiklik, diqqatni jamlash va asab hujayralarini himoya qilish uchun muhim vitamin!","B12 vitamini • Quvvat"],
+    ["C vitamini (Rezavorlar): Naʼmatak, qora smorodina va chernika","Iliq naʼmatak damlamasi ichsangiz va rezavorlar yesangiz, viruslarga qarshi mustahkam qalqon hosil qilasiz!","C vitamini • Rezavorlar"],
+    ["C vitamini (Meva va koʻkatlar): Limon, qulupnay, olma, rediska va koʻkatlar","Har kuni koʻkatlar, olma, qulupnay, rediska yoki kartoshka yesangiz, immunitetingiz doimo kuchli boʻladi!","C vitamini • Mevalar"],
+    ["Osiyo dengiz oʻtlari: Laminariya va Porfira","Koreya va Yaponiya uzoq umr siri: qalqonsimon bez va quvvat uchun yod, bor va oqsilga boy!","Yod, bor va oqsil"]
+  ],
+  mol:[
+    ["Fitonsidlar (Piyoz, sarimsoq, ignabarglilar)","Havodagi mikroblarni oʻldiradigan uchuvchan moddalar.","Tabiiy himoya"],
+    ["A, D, E, K vitaminlari (Yogʻda eruvchi)","Oʻsimlik moylari, yongʻoq, baliq va sut mahsulotlari bilan yaxshi oʻzlashtiriladi.","Yogʻda eruvchi"],
+    ["B va C vitaminlari (Suvda eruvchi)","Iliq naʼmatak damlamasida C vitamini koʻproq saqlanadi; turshakdagi B1 miyani oziqlantiradi.","Suvda eruvchi"],
+    ["Yod va Bor (Laminariya va Porfira)","Moddalar almashinuvi uchun dengiz mikroelementlari.","Mikroelementlar"]
+  ],
+  cont:{
+    Asia:[{n:"Baobab va Qora (Eben) daraxti",s:"Afrikaning noyob daraxtlari",f:["Kamayish sababi: Qimmatbaho yogʻochi uchun kesish va qishloq xoʻjaligi yerlarining kengayishi."]}
+    ],
+    "North America":[
+      {n:"Nolton pediokaktusi (AQSH)",s:"AQSH Qizil kitobi",f:["Kamayish sababi: Gidroqurilish va kolleksionerlarning noqonuniy yigʻishi."]},
+      {n:"Venera pashshatutari (AQSH: Karolina)",s:"Zaif tur",f:["Kamayish sababi: Brakonyerlik va botqoqliklarning quritilishi."]},
+      {n:"Arizona agavasi va Mammillyariya (Meksika)",s:"Shimoliy Amerika sukkulentlari",f:["Kamayish sababi: Yashash muhitining buzilishi va noqonuniy olib chiqish."]}
+    ],
+    "South America":[
+      {n:"Xina daraxti (And togʻlari)",s:"And Qizil kitobi",f:["Kamayish sababi: And oʻrmonlarining kesilishi va poʻstlogʻining yigʻilishi."]},
+      {n:"Amazoniya viktoriyasi",s:"Amazonka Qizil kitobi",f:["Kamayish sababi: Daryolarning ifloslanishi va oʻrmonlarning kesilishi."]}
+    ],
+    Australia:[
+      {n:"Vollemiya qaragʻayi (Wollemia nobilis)",s:"Avstraliya Qizil kitobi",f:["Kamayish sababi: Oʻrmon yongʻinlari; tabiatda 100 tadan kam daraxt qolgan."]},
+      {n:"Yer osti orxideyasi va Gigant biblis",s:"Gʻarbiy Avstraliya endemiklari",f:["Kamayish sababi: Qishloq xoʻjaligi (agroekonomika) uchun yerlarni tozalash."]}
+    ]
+  }},
+en:{m:"“Small steps for great discoveries”",s:"Interactive Herbarium of Medicinal Plants, Vitamins & Global Red Book",ih:"Inspiration: The Open University",ip:"Inspired by free online courses from The Open University (OpenLearn) — simple and engaging for biology learners.",dh:"Card of the Day (60+ Cards)",c1:"I. Medicinal Plants",c2:"II. Vitamins A, B, C, D, E, K",c3:"III. Global Red Book 🌍",m1:"Medicinal Plants",m2:"Vitamins A, B, C, D, E, K",m3:"Red Book (6 Continents)",m4:"Atlas of Biomolecules",m5:"Botany Quiz",m6:"Leaderboard",m7:"Botanical Photo Album",sl1:"Questions Answered",sl2:"Correct Answers",sl3:"My Mistakes",sl4:"My Rank",mh:"Select Continent",gb:"Start Learning →",qzH:"∞ Botany Quiz",qzQ:"Which plant or food belongs to:",qzN:"Next Question →",rkH:"Global Leaderboard",dc:"Disclaimer: Educational use only, does not replace medical advice.",
+  med:[
+    ["Rosehip (Wild Rose)","Champion of Vitamin C: warm infusion preserves more vitamin C than boiling! Normalizes blood and lowers pressure.","Vitamin C & Blood"],
+    ["Garlic (Allium sativum)","Releases potent volatile phytoncides that kill airborne microbes and protect against viruses.","Phytoncides"],
+    ["Onion (Allium cepa)","Natural antiseptic with phytoncides — purifies air and helps fight colds.","Phytoncides & Immunity"],
+    ["Plantain (Plantago major)","Fresh leaves heal cuts, soothe the stomach, and ease cough.","Wound Healing"],
+    ["Yarrow (Achillea millefolium)","Helps stop minor bleeding and supports appetite and digestion.","Blood & Digestion"],
+    ["Stinging Nettle (Urtica)","Rich in iron, vitamin K, and chlorophyll — strengthens blood and boosts vitality.","Iron & Chlorophyll"],
+    ["Dandelion (Taraxacum)","Supports liver, gallbladder function, and gentle metabolism.","Liver & Metabolism"],
+    ["Chamomile (Matricaria)","Gently reduces inflammation, calms stomach cramps, and promotes sleep.","Anti-inflammatory"],
+    ["Calendula (Marigold)","Bright flowers heal minor wounds and soothe sore throat and gums.","Healing & Throat"],
+    ["Burdock (Arctium lappa)","Strengthens hair roots, clears skin, and supports metabolism.","Skin & Hair"],
+    ["Wormwood (Artemisia)","Stimulates appetite and digestive enzymes (used in small doses).","Digestion"],
+    ["St. John's Wort (Hypericum)","Natural support for positive mood, calm nerves, and tissue repair.","Nervous System"],
+    ["Thyme (Thymus)","Aromatic herb with thymol — soothes bronchi and helps clear wet cough.","Cough Relief"],
+    ["Mullein (Verbascum)","Coats irritated throat and helps clear phlegm during colds.","Airways"],
+    ["Gotu Kola (Centella asiatica)","Improves brain circulation, memory, and focus during study.","Memory & Brain"],
+    ["Echinacea purpurea","Natural immune booster during autumn and winter cold seasons.","Immunity"],
+    ["Tea Tree (Melaleuca)","Strong natural antiseptic against bacteria and fungi for skin care.","Antiseptic"],
+    ["Couch Grass (Elymus)","Beneficial grass rhizome that gently cleanses the body and supports kidneys.","Kidneys"],
+    ["Bermuda Grass (Cynodon)","Hardy grass used in traditional herbalism to support fluid balance.","Grasses"],
+    ["Common Reed (Phragmites)","Wetland grass rich in vitamins and trace minerals.","Metabolism"],
+    ["Oats (Avena sativa)","Nourishing grain that restores strength after illness and protects the stomach.","Energy Recovery"],
+    ["Peppermint (Mentha)","Menthol calms nerves, helps clear phlegm, and supports liver health.","Menthol & Liver"],
+    ["Marshmallow & Licorice","Soothe throat irritation, dry cough, and tonsillitis.","Dry Cough"],
+    ["Aloe Vera (with Honey)","Grated aloe with honey strengthens immunity and soothes stomach lining.","Aloe + Honey"],
+    ["Field Horsetail & Male Fern","Horsetail is a gentle diuretic; fern was traditionally used against parasites.","Spore Plants"],
+    ["Hops (Humulus lupulus)","Hop cones gently calm the nervous system and support restful sleep.","Restful Sleep"]
+  ],  vit:[
+    ["Vitamin A (Animal): Fish Oil, Eggs & Meat","Adding these sharpens night vision and helps skin cells renew faster!","Vitamin A • Animal"],
+    ["Vitamin A (Beta-Carotene): Carrot & Pumpkin","Eating carrots and pumpkin regularly provides provitamin A for bright vision!","Vitamin A • Veggies"],
+    ["Vitamin A (Greens): Broccoli, Green Onion, Chickpeas & Rosehip","Broccoli, greens, beans, chickpeas, and rosehip protect eyes and immunity!","Vitamin A • Plants"],
+    ["Vitamin D (Sun & Sea): Sunlight, Sea Fish & Fish Oil","Sunlight and sea fish build strong bones and keep your mood bright even in winter!","Vitamin D • Sun & Fish"],
+    ["Vitamin D (Dairy & Mushrooms): Cheese, Cottage Cheese, Eggs & Mushrooms","Cheese, dairy, eggs, and mushrooms help your body absorb calcium effortlessly!","Vitamin D • Dairy"],
+    ["Vitamin E: Sunflower Seeds, Walnuts & Olive Oil","Sunflower seeds, nuts, and plant oils protect every cell from fatigue!","Vitamin E • Cell Shield"],
+    ["Vitamin K: Spinach, Broccoli, Dill & Parsley","Eating spinach and greens daily strengthens vessels and supports bone calcium!","Vitamin K • Spinach"],
+    ["Vitamin B1 (Thiamine): Wheat, Oats & Dried Apricots (Kuraga)","Whole grains and dried apricots at breakfast power your brain for sharper memory!","Vitamin B1 • Brain"],
+    ["Vitamin B6 & B9 (Folate): Red Beans, Spinach & Cabbage","Beans, spinach, carrots, and tomatoes keep nerves calm and blood oxygenated!","Vitamins B6 & B9"],
+    ["Vitamin B12: Beef, Fish, Eggs & Cheese","Essential vitamin for student focus, energy, and healthy nerve cells!","Vitamin B12 • Energy"],
+    ["Vitamin C (Berries): Rosehip, Blackcurrant & Bilberry","Warm rosehip infusion and berries build a strong shield against viruses!","Vitamin C • Berries"],
+    ["Vitamin C (Fruits & Greens): Lemon, Strawberry, Apple, Radish & Greens","Daily fresh greens, apples, strawberries, radishes, and potatoes keep immunity strong!","Vitamin C • Fruits"],
+    ["Asian Seaweed: Laminaria & Porphyra","Longevity secret of Korea and Japan: rich in iodine, boron, and protein for thyroid and energy!","Iodine, Boron & Protein"]
+  ],
+  mol:[
+    ["Phytoncides (Onion, Garlic, Conifers)","Volatile plant compounds that kill airborne microbes.","Natural Shield"],
+    ["Vitamins A, D, E, K (Fat-Soluble)","Best absorbed alongside healthy oils, nuts, fish, or dairy.","Fat-Soluble"],
+    ["Vitamins B & C (Water-Soluble)","Warm rosehip infusion preserves Vitamin C; Vitamin B1 in kuraga fuels brain focus.","Water-Soluble"],
+    ["Iodine & Boron (Laminaria Seaweed)","Essential marine trace elements for metabolism.","Trace Elements"]
+  ],
+  cont:{
+    Asia:[
+      {n:"Korean Ginseng (Korea & East Asia)",s:"Red Book of Asia",f:["Cause of decline: Poaching for valuable roots and forest clearing."]},
+      {n:"Sacred Lotus (Nelumbo nucifera)",s:"Red Book of Asia",f:["Cause of decline: Water pollution and wetland drainage."]},
+      {n:"Ginkgo biloba (China)",s:"Conservation Symbol of China",f:["Cause of decline: Agricultural land expansion and loss of wild forests."]},
+      {n:"Eduard's Fritillary (Fam. Liliaceae)",s:"Red Book of Central Asia",f:["Cause of decline: Mass picking for bouquets and digging bulbs by locals for food."]},
+      {n:"Wild Forest Grape (Fam. Vitaceae)",s:"Red Book • Grapevine Ancestor",f:["Cause of decline: Cutting down for firewood and overgrazing."]},
+      {n:"Caucasian Persimmon (Fam. Ebenaceae)",s:"Red Book • Relict Tree",f:["Cause of decline: Land development, logging for timber and fuel."]},
+      {n:"Ungernia victoris (Fam. Amaryllidaceae)",s:"Red Book of Uzbekistan",f:["Cause of decline: Illegal harvesting of medicinal bulbs."]},
+      {n:"Greig's Tulip (Fam. Liliaceae)",s:"Red Book • 23 Tulip Species Protected",f:["Cause of decline: Illegal picking for spring bouquets."]}
+    ],
+    Europe:[
+      {n:"Lady's Slipper Orchid (Germany & Europe)",s:"European Red Book",f:["Cause of decline: Deforestation and digging up rhizomes."]},
+      {n:"Mountain Arnica (Germany & Alps)",s:"European Red Book",f:["Cause of decline: Intensive agro-economics, meadow fertilization, and flower picking."]},
+      {n:"Waterwheel Plant & Fly Orchid",s:"Rare European Flora",f:["Cause of decline: Wetland drainage and lake pollution."]},
+      {n:"Alpine Edelweiss (Fam. Asteraceae)",s:"Strictly Protected in Europe",f:["Cause of decline: Tourist pressure and souvenir picking."]}
+    ],
+    Africa:[
+      {n:"Welwitschia mirabilis (Namibia & Angola)",s:"CITES • Namib Desert",f:["Cause of decline: Climate change and desert soil damage."]},
+      {n:"Encephalartos (Ancient Cycads)",s:"African Red Book",f:["Cause of decline: Illegal collection by poachers and deforestation."]},
+      {n:"Baobab & African Ebony Tree",s:"Rare African Trees",f:["Cause of decline: Over-logging for timber and farmland expansion."]}
+    ],
+    "North America":[
+      {n:"Knowlton's Cactus (USA: New Mexico & Colorado)",s:"US Red List",f:["Cause of decline: Dam construction and illegal collection."]},
+      {n:"Venus Flytrap (USA: Carolinas)",s:"Vulnerable Species",f:["Cause of decline: Poaching and wetland drainage."]},
+      {n:"Arizona Agave & Mexican Mammillaria",s:"North American Succulents",f:["Cause of decline: Habitat loss and illegal succulent trade."]}
+    ],
+    "South America":[
+      {n:"Cinchona Tree (Andes: Peru, Ecuador, Bolivia)",s:"Andean Red Book",f:["Cause of decline: Deforestation of Andean cloud forests and bark overharvesting."]},
+      {n:"Giant Water Lily (Victoria amazonica)",s:"Amazon Red Book",f:["Cause of decline: River pollution and tropical deforestation."]}
+    ],
+    Australia:[
+      {n:"Wollemi Pine (Wollemia nobilis)",s:"Critically Endangered • Australia",f:["Cause of decline: Wildfires; fewer than 100 mature trees survive in the wild."]},
+      {n:"Underground Orchid & Giant Byblis",s:"Western Australian Endemics",f:["Cause of decline: Land clearing for agriculture (agro-economics)."]}
+    ]}},de:{m:"„Kleine Schritte für große Entdeckungen“",s:"Interaktives Herbarium der Heilpflanzen, Vitamine & Globales Rotes Buch",ih:"Inspiration: The Open University",ip:"Inspiriert durch kostenlose Online-Kurse von The Open University (OpenLearn) — verständlich für alle Lernenden.",dh:"Karte des Tages (60+ Karten)",c1:"I. Heilpflanzen & Kräuter",c2:"II. Vitamine A, B, C, D, E, K",c3:"III. Globales Rotes Buch 🌍",m1:"Heilpflanzen",m2:"Vitamine A, B, C, D, E, K",m3:"Rotes Buch (6 Kontinente)",m4:"Atlas der Moleküle",m5:"Botanik-Quiz",m6:"Rangliste",m7:"Botanisches Fotoalbum",sl1:"Beantwortete Fragen",sl2:"Richtige Antworten",sl3:"Meine Fehler",sl4:"Mein Rang",mh:"Kontinent wählen",gb:"Lernen starten →",qzH:"∞ Botanik-Quiz",qzQ:"Welche Pflanze oder Nahrung gehört zu:",qzN:"Nächste Frage →",rkH:"Globale Bestenliste",dc:"Hinweis: Nur zu Bildungszwecken, ersetzt keinen Arzt.",
+  med:[
+    ["Hagebutte (Wildrose)","Vitamin-C-Champion: Im warmen Aufguss bleibt mehr Vitamin C erhalten als beim Kochen! Normalisiert das Blutbild und senkt sanft den Blutdruck.","Vitamin C & Blut"],
+    ["Knoblauch (Allium sativum)","Gibt flüchtige Phytonzide ab, die Bakterien in der Luft abtöten und vor Viren schützen.","Phytonzide"],
+    ["Speisezwiebel (Allium cepa)","Natürliches Antiseptikum mit Phytonziden — reinigt die Luft und stärkt die Abwehrkräfte.","Phytonzide & Schutz"],
+    ["Spitzwegerich (Plantago major)","Frische Blätter heilen Schürfwunden, beruhigen den Magen und lindern Husten.","Wundheilung"],
+    ["Schafgarbe (Achillea millefolium)","Hilft bei kleinen Blutungen und fördert Appetit sowie Verdauung.","Blut & Verdauung"],
+    ["Große Brennnessel (Urtica)","Reich an Eisen, Vitamin K und Chlorophyll — stärkt das Blut und gibt neue Kraft.","Eisen & Chlorophyll"],
+    ["Löwenzahn (Taraxacum)","Unterstützt Leber, Gallenblase und einen gesunden Stoffwechsel.","Leber & Stoffwechsel"],
+    ["Echte Kamille (Matricaria)","Wirkt sanft entzündungshemmend, beruhigt Bauchkrämpfe und fördert ruhigen Schlaf.","Entzündungshemmend"],
+    ["Ringelblume (Calendula)","Leuchtende Blüten heilen Wunden und helfen bei Entzündungen im Hals und Zahnfleisch.","Heilung & Hals"],
+    ["Große Klette (Arctium lappa)","Stärkt die Haarwurzeln, reinigt die Haut und unterstützt den Stoffwechsel.","Haut & Haare"],
+    ["Wermut (Artemisia absinthium)","Regt Appetit und Verdauungsenzyme an (in kleinen Mengen verwendet).","Verdauung"],
+    ["Johanniskraut (Hypericum)","Natürliche Unterstützung für gute Stimmung, ruhige Nerven und Wundheilung.","Nervensystem"],
+    ["Thymian (Thymus)","Aromatisches Kraut mit Thymol — beruhigt die Bronchien und löst Husten.","Hustenlinderung"],
+    ["Königskerze (Verbascum)","Schützt den gereizten Hals und erleichtert das Abhusten bei Erkältungen.","Atemwege"],
+    ["Gotu Kola (Indischer Wassernabel)","Fördert die Hirndurchblutung, das Gedächtnis und die Konzentration beim Lernen.","Gedächtnis & Gehirn"],
+    ["Sonnenhut (Echinacea purpurea)","Natürlicher Immunstimulator für die kalte Jahreszeit.","Immunsystem"],
+    ["Teebaum (Melaleuca)","Starkes natürliches Antiseptikum gegen Bakterien und Pilze zur Hautpflege.","Antiseptikum"],
+    ["Quecke (Elymus repens)","Heilsames Grasrhizom, das den Körper sanft reinigt und die Nieren unterstützt.","Nieren & Reinigung"],
+    ["Hundszahngras (Cynodon)","Widerstandsfähiges Gras zur Unterstützung des Wasser-Salz-Haushalts.","Gräser"],
+    ["Schilfrohr (Phragmites)","Ufergras reich an Vitaminen und Spurenelementen.","Stoffwechsel"],
+    ["Saathafer (Avena sativa)","Nahrhaftes Getreide, das nach Krankheiten Kraft gibt und den Magen schont.","Kraft & Magen"],
+    ["Pfefferminze (Mentha)","Menthol beruhigt die Nerven, löst Schleim und unterstützt die Leber.","Menthol & Leber"],
+    ["Eibisch & Süßholz","Legen einen sanften Schutzfilm in den Hals, lindern trockenen Husten und Angina.","Trockener Husten"],
+    ["Aloe Vera (mit Honig)","Geriebene Aloe mit Honig stärkt die Abwehrkräfte und schützt die Magenschleimhaut.","Aloe + Honig"],
+    ["Ackerschachtelhalm & Wurmfarn","Schachtelhalm wirkt sanft harntreibend; Wurmfarn wurde traditionell gegen Parasiten eingesetzt.","Sporenpflanzen"],
+    ["Echter Hopfen (Humulus lupulus)","Hopfenzapfen beruhigen sanft das Nervensystem und helfen beim Einschlafen.","Ruhiger Schlaf"]
+  ],
+  vit:[
+    ["Vitamin A (Tierisch): Fischöl, Eier & Fleisch","Schärft das Sehvermögen in der Dämmerung und erneuert die Hautzellen schneller!","Vitamin A • Tierisch"],
+    ["Vitamin A (Beta-Carotin): Karotte & Kürbis","Regelmäßiger Verzehr liefert Provitamin A für scharfe Augen und gesunde Haut!","Vitamin A • Gemüse"],
+    ["Vitamin A (Grün): Brokkoli, Frühlingszwiebel, Kichererbsen & Hagebutte","Schützt Augen und Abwehrkräfte auf natürliche Weise!","Vitamin A • Pflanzen"],
+    ["Vitamin D (Sonne & Meer): Sonnenlicht, Seefisch & Fischöl","Sorgt für starke Knochen, gesunde Zähne und gute Laune auch im Winter!","Vitamin D • Sonne & Fisch"],
+    ["Vitamin D (Milch & Pilze): Käse, Quark, Eier & Waldpilze","Hilft dem Körper, Kalzium optimal für das Skelett aufzunehmen!","Vitamin D • Milchprodukte"],
+    ["Vitamin E: Sonnenblumenkerne, Walnüsse & Olivenöl","Schützt jede Körperzelle vor oxidativem Stress und Müdigkeit!","Vitamin E • Zellschutz"],
+    ["Vitamin K: Spinat, Brokkoli, Dill & Petersilie","Stärkt die Blutgefäße und unterstützt den Knochenaufbau!","Vitamin K • Spinat"],
+    ["Vitamin B1 (Thiamin): Weizen, Hafer & Kuraga (Trockenaprikose)","Liefert Energie für Gehirn, Gedächtnis und geistige Ausdauer beim Lernen!","Vitamin B1 • Kuraga"],
+    ["Vitamin B6 & B9 (Folsäure): Rote Bohnen, Spinat & Kohl","Halten die Nerven ruhig und versorgen das Blut mit Sauerstoff!","Vitamine B6 & B9"],
+    ["Vitamin B12: Rindfleisch, Fisch, Eier & Käse","Unverzichtbar für Konzentration, Energie und gesunde Nervenzellen!","Vitamin B12 • Energie"],
+    ["Vitamin C (Beeren): Hagebutte, Schwarze Johannisbeere & Heidelbeere","Warmer Hagebutten-Aufguss und Beeren bilden einen starken Schutzschild gegen Viren!","Vitamin C • Beeren"],
+    ["Vitamin C (Obst & Kräuter): Zitrone, Erdbeere, Apfel, Rettich & Kräuter","Frische Kräuter und Obst halten das Immunsystem jeden Tag fit!","Vitamin C • Obst"],
+    ["Meeresalgen Asiens: Laminaria & Porphyra","Geheimnis aus Korea und Japan: reich an Jod, Bor und pflanzlichem Eiweiß für Schilddrüse und Energie!","Jod, Bor & Eiweiß"]
+  ],
+  mol:[
+    ["Phytonzide (Zwiebel, Knoblauch, Nadelbäume)","Flüchtige Pflanzenstoffe, die Mikroben in der Luft abtöten.","Natürlicher Schutz"],
+    ["Vitamine A, D, E, K (Fettlöslich)","Werden zusammen mit gesunden Ölen, Nüssen, Fisch oder Milchprodukten aufgenommen.","Fettlöslich"],
+    ["Vitamine B & C (Wasserlöslich)","Hagebutten-Aufguss bewahrt Vitamin C; Vitamin B1 in Kuraga stärkt das Gehirn.","Wasserlöslich"],
+    ["Jod & Bor (Laminaria-Algen)","Spurenelemente aus Meeresalgen für Stoffwechsel und Konzentration.","Spurenelemente"]
+  ],
+  cont:{
+    Asia:[
+      {n:"Koreanischer Ginseng (Korea & Ostasien)",s:"Rotes Buch Asien",f:["Ursache: Illegaler Wildsammlung der Wurzeln und Waldrodung."]},
+      {n:"Indische Lotosblume (Nelumbo nucifera)",s:"Rotes Buch Asien",f:["Ursache: Gewässerverschmutzung und Trockenlegung von Feuchtgebieten."]},
+      {n:"Ginkgo biloba (China)",s:"Naturschutzsymbol Chinas",f:["Ursache: Landerschließung und Verlust wilder Wälder."]},
+      {n:"Eduards Kaiserkrone (Fam. Liliengewächse)",s:"Rotes Buch Zentralasien",f:["Ursache: Sammeln für Sträuße und Ausgraben der Zwiebeln als Nahrung."]},
+      {n:"Wilde Waldrebe (Fam. Weinrebengewächse)",s:"Rotes Buch • Ur-Rebe",f:["Ursache: Abholzung als Brennholz und Überweidung."]},
+      {n:"Kaukasische Dattelpflaume (Fam. Ebenholzgewächse)",s:"Rotes Buch • Reliktbaum",f:["Ursache: Landerschließung sowie Nutzung als Bau- und Brennholz."]},
+      {n:"Ungernia victoris (Fam. Amaryllisgewächse)",s:"Rotes Buch Usbekistan",f:["Ursache: Illegale Ernte für medizinische Zwecke."]},
+      {n:"Greig-Tulpe (Fam. Liliengewächse)",s:"Rotes Buch • 23 Tulpenarten geschützt",f:["Ursache: Illegales Pflücken für Frühlingssträuße."]}
+    ],
+    Europe:[
+      {n:"Frauenschuh-Orchidee (Deutschland & Europa)",s:"Rotes Buch Europa",f:["Ursache: Waldrodung und Ausgraben der Wurzelstöcke."]},
+      {n:"Berg-Arnika (Deutschland & Alpen)",s:"Rotes Buch Europa",f:["Ursache: Intensive Agrarökonomie, Wiesendüngung und Pflücken."]},
+      {n:"Wasserfalle & Fliegen-Ragwurz",s:"Seltene Flora Europas",f:["Ursache: Trockenlegung von Mooren und Seeverschmutzung."]},
+      {n:"Alpen-Edelweiß (Fam. Korbblütler)",s:"Streng geschützt in Europa",f:["Ursache: Tourismus und Sammeln als Souvenir."]}
+    ],
+    Africa:[
+      {n:"Welwitschia mirabilis (Namibia & Angola)",s:"CITES • Namib-Wüste",f:["Ursache: Klimawandel und Beschädigung des Wüstenbodens."]},
+      {n:"Encephalartos (Uralte Palmfarne)",s:"Rotes Buch Afrika",f:["Ursache: Illegaler Sammlerhandel und Abholzung."]},
+      {n:"Affenbrotbaum (Baobab) & Ebenholzbaum",s:"Seltene Bäume Afrikas",f:["Ursache: Übermäßiger Holzeinschlag und Ausweitung von Ackerland."]}
+    ],
+    "North America":[
+      {n:"Knowltons Kaktus (USA: New Mexico & Colorado)",s:"Rotes Buch USA",f:["Ursache: Staudammbau und illegales Sammeln."]},
+      {n:"Venusfliegenfalle (USA: Carolinas)",s:"Gefährdete Art",f:["Ursache: Wilderei und Trockenlegung der Moore."]},
+      {n:"Arizona-Agave & Mexikanische Mammillaria",s:"Sukkulenten Nordamerikas",f:["Ursache: Lebensraumverlust und illegaler Handel."]}
+    ],
+    "South America":[
+      {n:"Chinarindenbaum (Anden: Peru, Ecuador, Bolivien)",s:"Rotes Buch Anden",f:["Ursache: Abholzung der Bergnebelwälder und Rindenraubbau."]},
+      {n:"Riesenseerose (Victoria amazonica)",s:"Rotes Buch Amazonas",f:["Ursache: Flussverschmutzung und Regenwaldrodung."]}
+    ],
+    Australia:[      {n:"Wollemi-Kiefer (Wollemia nobilis)",s:"Critically Endangered • Australien",f:["Ursache: Waldbrände; weniger als 100 erwachsene Bäume in freier Natur."]},
+      {n:"Unterirdische Orchidee & Riesen-Byblis",s:"Endemiten Westaustraliens",f:["Ursache: Rodung für Landwirtschaft (Agrarökonomie)."]}
+    ]
+  }}
+};    
+let selC="Asia",rIdx=0,dIdx=0,curAns="",p1=0,p2=0;
+let pts=Number(localStorage.getItem('af_pts'))||980;
+let qDone=Number(localStorage.getItem('af_done'))||0;
+let qOk=Number(localStorage.getItem('af_ok'))||0;
+let qErr=Number(localStorage.getItem('af_err'))||0;
+
+function getL(){const v=document.getElementById('ls').value;return D[v]?v:'ru';}
+function paged(arr,page,setFn,ico){
+  const per=6,tot=Math.ceil(arr.length/per)||1;
+  if(page>=tot)page=0;
+  const slice=arr.slice(page*per,page*per+per);
+  return slice.map(x=>`<div class="card" style="animation:fadeIn .35s"><h4>${x[0]}</h4><p style="font-size:14px">${x[1]}</p><span class="tag">${ico} ${x[2]}</span></div>`).join('')+
+  `<div style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;margin-top:8px;background:var(--card);padding:12px 16px;border-radius:14px;border:1px solid var(--brd)">
+    <button class="icon-btn" onclick="${setFn}(${(page-1+tot)%tot})">←</button>
+    <strong style="color:var(--pri)">${page+1} / ${tot}</strong>
+    <button class="gold-btn" onclick="${setFn}(${(page+1)%tot})">Next Page →</button>
+  </div>`;
+}
+function setP1(n){p1=n;goLang();document.getElementById('s1').scrollIntoView({behavior:'smooth'});}
+function setP2(n){p2=n;goLang();document.getElementById('s2').scrollIntoView({behavior:'smooth'});}
+
+function goLang(){
+  const l=getL(),d=D[l];
+  localStorage.setItem('af_lang',l);
+  ['m','s','ih','ip','dh','c1','c2','c3','m1','m2','m3','m4','m5','m6','m7','sl1','sl2','sl3','sl4','mh','gb','dc'].forEach(k=>{if(document.getElementById(k))document.getElementById(k).innerText=d[k];});
+  if(document.getElementById('lkh')) document.getElementById('lkh').innerText=d.rkH;
+  if(document.getElementById('g1')) document.getElementById('g1').innerHTML=paged(d.med,p1,'setP1','🌿');
+  if(document.getElementById('g2')) document.getElementById('g2').innerHTML=paged(d.vit,p2,'setP2','✨');
+  if(document.getElementById('g4')) document.getElementById('g4').innerHTML=d.mol.map(x=>`<div class="card"><h4>${x[0]}</h4><p style="font-size:14px">${x[1]}</p><span class="tag">🧬 ${x[2]}</span></div>`).join('');
+  if(document.getElementById('cg')) document.getElementById('cg').innerHTML=Object.keys(d.cont).map(k=>`<button class="c-btn ${selC===k?'sel':''}" onclick="selC='${k}';rIdx=0;goLang()">🌍 ${k}</button>`).join('');
+  updDay();renR();renQ();updStats();
+}
+function updDay(){
+  const d=D[getL()],all=[];
+  Object.keys(d.cont).forEach(k=>d.cont[k].forEach(it=>all.push({st:k+" • "+it.s,nm:it.n,tx:it.f[0]})));
+  d.med.forEach(x=>all.push({st:d.c1+" • "+x[2],nm:x[0],tx:x[1]}));
+  d.vit.forEach(x=>all.push({st:d.c2+" • "+x[2],nm:x[0],tx:x[1]}));
+  const item=all[dIdx%all.length];
+  document.getElementById('d-stat').innerText=item.st+" ("+((dIdx%all.length)+1)+"/"+all.length+")";
+  document.getElementById('d-name').innerText=item.nm;
+  document.getElementById('d-txt').innerText=item.tx;
+}
+function renR(){
+  const d=D[getL()],list=d.cont[selC]||d.cont.Asia,item=list[rIdx%list.length];
+  document.getElementById('rh').innerText=selC+" — "+item.s;
+  document.getElementById('rcnt').innerText=((rIdx%list.length)+1)+" / "+list.length;
+  document.getElementById('rname').innerText=item.n;
+  document.getElementById('rul').innerHTML=item.f.map(x=>`<li style="margin-bottom:6px">${x}</li>`).join('');
+}
+function stepR(s){const list=D[getL()].cont[selC];rIdx=(rIdx+s+list.length)%list.length;renR();}     
+function renQ(){
+  const d=D[getL()],pool=[];
+  d.med.forEach(x=>pool.push({q:`${d.qzQ} «${x[2]}»?`,ans:x[0],opts:d.med.map(m=>m[0])}));
+  d.vit.forEach(x=>pool.push({q:`${d.qzQ} «${x[2]}»?`,ans:x[0],opts:d.vit.map(v=>v[0])}));
+  Object.keys(d.cont).forEach(reg=>d.cont[reg].forEach(p=>pool.push({q:`${d.qzQ} «🌍 ${reg}»?`,ans:p.n,opts:Object.values(d.cont).flat().map(z=>z.n)})));
+  const item=pool[Math.floor(Math.random()*pool.length)];
+  curAns=item.ans;
+  const wrong=item.opts.filter(o=>o!==curAns).sort(()=>0.5-Math.random()).slice(0,2);
+  const choices=[curAns,...wrong].sort(()=>0.5-Math.random());
+  if(document.getElementById('q-box')) document.getElementById('q-box').innerHTML=`<h3 style="color:var(--pri);margin-bottom:8px">${d.qzH} (#${qDone+1})</h3><p style="font-weight:bold;margin-bottom:10px">${item.q}</p>`+
+  choices.map(o=>`<button style="display:block;width:100%;text-align:left;margin-bottom:8px;padding:10px;border-radius:10px;background:var(--alt);color:var(--txt);border:1px solid var(--brd);cursor:pointer" onclick="chkQ(this.innerText)">${o}</button>`).join('')+
+  `<p id="qfb" style="margin-top:8px;font-weight:bold"></p><button class="icon-btn" style="margin-top:8px" onclick="renQ()">${d.qzN}</button>`;
+}
+function chkQ(val){
+  const fb=document.getElementById('qfb');
+  qDone++;localStorage.setItem('af_done',qDone);
+  if(val===curAns){qOk++;pts+=20;localStorage.setItem('af_ok',qOk);localStorage.setItem('af_pts',pts);fb.style.color='var(--pri)';fb.innerText='✓ +20 pts!';}
+  else{qErr++;localStorage.setItem('af_err',qErr);fb.style.color='var(--acc)';fb.innerText='✗ '+curAns;}
+  updStats();updUser();
+}
+function updStats(){
+  document.getElementById('st-done').innerText=qDone;document.getElementById('st-ok').innerText=qOk;
+  document.getElementById('st-err').innerText=qErr;
+}
+function setUser(){const n=prompt("Name:",localStorage.getItem('af_user')||"Sevarakhon K.");if(n&&n.trim()){localStorage.setItem('af_user',n.trim());updUser();}}
+function updUser(){
+  const u=localStorage.getItem('af_user')||"Sevarakhon K.";
+  if(document.getElementById('u-badge')) document.getElementById('u-badge').innerText=u.slice(0,2).toUpperCase();
+  const list=[
+    [u,"UZ Uzbekistan",pts,true],
+    ["Arthur B.","DE Germany",950],
+    ["Jake W.","UK England",925],
+    ["Michael O.","AF Africa",900],
+    ["Shakhzoda M.","UZ Uzbekistan",885],
+    ["Mubina A.","UZ Uzbekistan",870],
+    ["Muslima R.","UZ Uzbekistan",855],
+    ["Sanjar T.","UZ Uzbekistan",840],
+    ["Oybek K.","UZ Uzbekistan",825],
+    ["Sofia R.","BR Brazil",810],
+    ["Kenji S.","JP Japan",795],
+    ["Madina N.","UZ Uzbekistan",780]
+  ];
+  const tb=document.getElementById('rk-body');
+  if(tb) tb.innerHTML=list.map((r,i)=>'<tr style="border-bottom:1px solid var(--brd);'+(r[3]?'background:var(--alt)':'')+'"><td style="padding:7px"><b>'+(i+1)+'</b></td><td style="padding:7px">'+(r[3]?'<b>'+r[0]+'</b>':r[0])+'</td><td style="padding:7px">'+r[1]+'</td><td style="padding:7px;color:var(--pri);font-weight:bold">'+r[2]+'</td></tr>').join('');
+}
+function toggleTheme(){document.body.classList.toggle('dark');const dk=document.body.classList.contains('dark');localStorage.setItem('af_dark',dk?'1':'0');document.getElementById('th-b').innerText=dk?'☀️':'🌙';}
+function tab(id,el){document.querySelectorAll('.sec').forEach(x=>x.classList.remove('act'));if(document.getElementById(id))document.getElementById(id).classList.add('act');document.querySelectorAll('.cat').forEach(x=>x.classList.remove('act'));if(el)el.classList.add('act');}
+function goNav(id,el){document.getElementById('drw').classList.remove('open');document.querySelectorAll('.d-item').forEach(x=>x.classList.remove('act'));el.classList.add('act');tab(id,null);}
+function scrollEl(id){document.getElementById('drw').classList.remove('open');if(document.getElementById(id))document.getElementById(id).scrollIntoView({behavior:'smooth'});}
+function openRed(){document.getElementById('mod').classList.remove('open');rIdx=0;tab('s3',document.querySelector('.cat.red'));renR();}
+
+if(localStorage.getItem('af_dark')==='1'){document.body.classList.add('dark');document.getElementById('th-b').innerText='☀️';}
+if(localStorage.getItem('af_lang'))document.getElementById('ls').value=localStorage.getItem('af_lang');
+goLang();updUser();let snowOn = true;
+for(let i=0;i<35;i++){
+  const s=document.createElement('div');
+  s.className='snow';
+  s.innerHTML='&#10052;';
+  s.style.left=Math.random()*100+'vw';
+  s.style.fontSize=(14+Math.random()*14)+'px';
+  s.style.animationDuration=(5+Math.random()*7)+'s';
+  s.style.animationDelay=Math.random()*5+'s';
+  document.body.appendChild(s);
+}
+function toggleSnow(){
+  snowOn = !snowOn;
+  document.querySelectorAll('.snow').forEach(x=>x.style.display=snowOn?'block':'none');
+  document.getElementById('sn-b').style.opacity = snowOn ? '1' : '0.45';
+}
+</script>
+</body>
+</html>
