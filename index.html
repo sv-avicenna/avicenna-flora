@@ -591,7 +591,8 @@ en:{m:"“Small steps for great discoveries”",s:"Interactive Herbarium of Medi
   }}
 };    
 let selC="Asia",rIdx=0,dIdx=0,curAns="",p1=0,p2=0;
-let pts=Number(localStorage.getItem('af_pts'))||980;
+let curU = localStorage.getItem('af_user');
+let pts = curU ? (Number(localStorage.getItem('af_pts_' + curU)) || 0) : 0;
 let qDone=Number(localStorage.getItem('af_done'))||0;
 let qOk=Number(localStorage.getItem('af_ok'))||0;
 let qErr=Number(localStorage.getItem('af_err'))||0;
@@ -656,8 +657,8 @@ function renQ(){
 function chkQ(val){
   const fb=document.getElementById('qfb');
   qDone++;localStorage.setItem('af_done',qDone);
-  if(val===curAns){qOk++;pts+=20;localStorage.setItem('af_ok',qOk);localStorage.setItem('af_pts',pts);fb.style.color='var(--pri)';fb.innerText='✓ +20 pts!';}
-  else{qErr++;localStorage.setItem('af_err',qErr);fb.style.color='var(--acc)';fb.innerText='✗ '+curAns;}
+  if(val===curAns){qOk++;pts+=20;localStorage.setItem('af_ok',qOk);localStorage.setItem('af_pts',pts);localStorage.setItem('af_pts_'+(localStorage.getItem('af_user')||'Guest'),pts);fb.style.color="var(--pri)";fb.innerText="✓ +20 pts!";}
+else{qErr++;localStorage.setItem('af_err',qErr);fb.style.color="var(--acc)";fb.innerText="✗ "+curAns;}
   updStats();updUser();
 }
 function updStats(){
@@ -698,6 +699,7 @@ function updUser(){
     ["Kenji S.","JP Japan",795],
     ["Madina N.","UZ Uzbekistan",780]
   ];
+ list.sort((a, b) => b[2] - a[2]);
   const tb=document.getElementById('rk-body');
   if(tb) tb.innerHTML=list.map((r,i)=>'<tr style="border-bottom:1px solid var(--brd);'+(r[3]?'background:var(--alt)':'')+'"><td style="padding:7px"><b>'+(i+1)+'</b></td><td style="padding:7px">'+(r[3]?'<b>'+r[0]+'</b>':r[0])+'</td><td style="padding:7px">'+r[1]+'</td><td style="padding:7px;color:var(--pri);font-weight:bold">'+r[2]+'</td></tr>').join('');
 }
