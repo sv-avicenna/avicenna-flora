@@ -670,8 +670,11 @@ function setUser(){
   const n = prompt("Введите ваше имя / Enter your name:", "");
   if(n && n.trim()){
     const cleanName = n.trim();
+    const c = prompt("Ваша страна / Your country (напр. UZ Uzbekistan, DE Germany):", localStorage.getItem('af_country') || "UZ Uzbekistan");
+    const cleanCountry = (c && c.trim()) ? c.trim() : "UZ Uzbekistan";
     if(oldU) localStorage.setItem('af_pts_' + oldU, pts);
     localStorage.setItem('af_user', cleanName);
+    localStorage.setItem('af_country', cleanCountry);
     pts = Number(localStorage.getItem('af_pts_' + cleanName)) || 0;
     localStorage.setItem('af_pts', pts);
     if(typeof updStats === 'function') updStats();
@@ -684,9 +687,8 @@ function updUser(){
     setUser();
     u = localStorage.getItem('af_user') || "Guest";
   }
-  if(document.getElementById('u-badge')) document.getElementById('u-badge').innerText=u.slice(0,2).toUpperCase();
-  const list=[
-    [u,"UZ Uzbekistan",pts,true],
+  const uCountry = localStorage.getItem('af_country') || "UZ Uzbekistan";
+    [u, uCountry, pts, true],
     ["Arthur B.","DE Germany",950],
     ["Jake W.","UK England",925],
     ["Michael O.","AF Africa",900],
@@ -700,6 +702,8 @@ function updUser(){
     ["Madina N.","UZ Uzbekistan",780]
   ];
  list.sort((a, b) => b[2] - a[2]);
+const myPos = list.findIndex(r => r[3] === true) + 1;
+if(document.getElementById('my-rank')) document.getElementById('my-rank').innerText = '#' + myPos;
   const tb=document.getElementById('rk-body');
   if(tb) tb.innerHTML=list.map((r,i)=>'<tr style="border-bottom:1px solid var(--brd);'+(r[3]?'background:var(--alt)':'')+'"><td style="padding:7px"><b>'+(i+1)+'</b></td><td style="padding:7px">'+(r[3]?'<b>'+r[0]+'</b>':r[0])+'</td><td style="padding:7px">'+r[1]+'</td><td style="padding:7px;color:var(--pri);font-weight:bold">'+r[2]+'</td></tr>').join('');
 }
