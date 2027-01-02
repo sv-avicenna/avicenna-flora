@@ -664,9 +664,25 @@ function updStats(){
   document.getElementById('st-done').innerText=qDone;document.getElementById('st-ok').innerText=qOk;
   document.getElementById('st-err').innerText=qErr;
 }
-function setUser(){const n=prompt("Name:",localStorage.getItem('af_user')||"Sevarakhon K.");if(n&&n.trim()){localStorage.setItem('af_user',n.trim());updUser();}}
+function setUser(){
+  const oldU = localStorage.getItem('af_user') || "";
+  const n = prompt("Введите ваше имя / Enter your name:", "");
+  if(n && n.trim()){
+    const cleanName = n.trim();
+    if(oldU) localStorage.setItem('af_pts_' + oldU, pts);
+    localStorage.setItem('af_user', cleanName);
+    pts = Number(localStorage.getItem('af_pts_' + cleanName)) || 0;
+    localStorage.setItem('af_pts', pts);
+    if(typeof updStats === 'function') updStats();
+    updUser();
+  }
+}
 function updUser(){
-  const u=localStorage.getItem('af_user')||"Sevarakhon K.";
+  let u = localStorage.getItem('af_user');
+  if(!u){
+    setUser();
+    u = localStorage.getItem('af_user') || "Guest";
+  }
   if(document.getElementById('u-badge')) document.getElementById('u-badge').innerText=u.slice(0,2).toUpperCase();
   const list=[
     [u,"UZ Uzbekistan",pts,true],
